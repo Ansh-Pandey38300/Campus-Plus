@@ -109,8 +109,11 @@ export default function Navbar() {
                   }`
                 }
               >
+
                 <Database size={17} />
+
                 DBMS Lab
+
               </NavLink>
 
             </>
@@ -158,78 +161,6 @@ export default function Navbar() {
                   >
                     My Seller Items
                   </NavLink>
-        {/* Main navigation links */}
-        <div className="hidden items-center gap-8 md:flex">
-          {/* <NavLink to="/" className={navLinkClass}>
-            Home
-          </NavLink> */}
-
-          {/* <Link
-            to="/#features"
-            className="text-sm font-medium text-slate-600 transition hover:text-blue-600"
-          >
-            Features
-          </Link> */}
-
-          <div className="hidden items-center gap-8 md:flex">
-
-            {user?.role === 'admin' ? (
-              <>
-                <NavLink to="/admin" end className={navLinkClass}>
-                  Admin Dashboard
-                </NavLink>
-
-                <NavLink to="/admin/users" className={navLinkClass}>
-                  Manage Users
-                </NavLink>
-
-                <NavLink to="/admin/complaints" className={navLinkClass}>
-                  Complaints
-                </NavLink>
-
-                <NavLink to="/admin/reports" className={navLinkClass}>
-                  Reports
-                </NavLink>
-              </>
-            ) : (
-              <>
-                {/* <NavLink to="/" className={navLinkClass}>
-                  Home
-                </NavLink> */}
-
-                {user && (
-                  <>
-                    <NavLink to="/dashboard" className={navLinkClass}>
-                      Dashboard
-                    </NavLink>
-                     
-                     <NavLink to="/profile" className={navLinkClass}>
-                      My Profile
-                     </NavLink>
-                     
-                    <NavLink to="/requests" className={navLinkClass}>
-                      Requests
-                    </NavLink>
-
-                    <NavLink to="/seller-items" className={navLinkClass}>
-                      My Seller Items
-                    </NavLink>
-                  </>
-                )}
-              </>
-            )}
-
-          </div>
-          {/* {user?.role === 'admin' && (
-            <NavLink to="/admin" className={navLinkClass}>
-              Admin Panel
-            </NavLink>
-          )}
-          {user && (
-            <NavLink to="/requests" className={navLinkClass}>
-              Requests
-            </NavLink>
-          )}
 
                 </>
 
@@ -255,7 +186,11 @@ export default function Navbar() {
 
             <>
 
+              {/* Notification Bell */}
+
               <NotificationBell />
+
+              {/* User Name */}
 
               <span className="hidden max-w-32 truncate text-sm font-medium text-slate-700 xl:block">
                 Hi, {user.name || 'Student'}
@@ -271,11 +206,13 @@ export default function Navbar() {
                   aria-label="DBMS Laboratory"
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 lg:hidden"
                 >
+
                   <Database size={18} />
 
                   <span className="hidden sm:inline">
                     DBMS Lab
                   </span>
+
                 </Link>
 
               )}
@@ -319,12 +256,16 @@ export default function Navbar() {
 
             <>
 
+              {/* Login Button */}
+
               <Link
                 to="/login"
                 className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-4"
               >
                 Log in
               </Link>
+
+              {/* Registration Button */}
 
               <Link
                 to="/register"
