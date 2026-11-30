@@ -16,7 +16,6 @@ const notFoundMiddleware = require('./middleware/notFoundMiddleware');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
-
 // --------------------------------------------------
 // 1. Validate essential environment configuration
 // --------------------------------------------------
@@ -34,14 +33,17 @@ if (!process.env.COLLEGE_EMAIL_DOMAINS) {
 // --------------------------------------------------
 
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: [
+      'http://localhost:5173',
+      'https://campus-plus-bidding.vercel.app'
+  ],
+  credentials: true
+}));
 
 // --------------------------------------------------
 // 3. Serve the frontend
 // --------------------------------------------------
-
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
-
 app.get('/', (req, res) => {
   res.redirect('/pages/index.html');
 });
