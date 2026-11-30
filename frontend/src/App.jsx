@@ -7,6 +7,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import GuestRoute from './components/GuestRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import VerifyOTP from './pages/VerifyOTP';
+import ResetPassword from './pages/ResetPassword';
 import Register from './pages/Register';
 import NotFound from './pages/NotFound';
 import Dashboard from './pages/Dashboard';
@@ -22,20 +25,7 @@ import AdminComplaints from './pages/AdminComplaints';
 import AdminReports from './pages/AdminReports';
 import Profile from './pages/Profile';
 
-function ForgotPasswordPlaceholder() {
-  return (
-    <main className="flex flex-1 items-center justify-center px-6 py-20">
-      <div className="max-w-md text-center">
-        <h1 className="text-2xl font-bold text-slate-900">
-          Forgot Password
-        </h1>
-        <p className="mt-3 text-slate-600">
-          Password recovery will be available soon.
-        </p>
-      </div>
-    </main>
-  );
-}
+
 
 export default function App() {
   return (
@@ -50,7 +40,17 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route
             path="/forgot-password"
-            element={<ForgotPasswordPlaceholder />}
+            element={<ForgotPassword />}
+          />
+
+          <Route
+            path="/verify-otp"
+            element={<VerifyOTP />}
+          />
+
+          <Route
+            path="/reset-password"
+            element={<ResetPassword />}
           />
         </Route>
 
@@ -86,10 +86,10 @@ export default function App() {
             element={<AdminComplaints />}
           />
 
-        <Route
-          path="/admin/reports"
-          element={<AdminReports />}
-        />
+          <Route
+            path="/admin/reports"
+            element={<AdminReports />}
+          />
 
         </Route>
 
