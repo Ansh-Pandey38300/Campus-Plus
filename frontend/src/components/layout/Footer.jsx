@@ -21,7 +21,7 @@ export default function Footer() {
         </p>
 
         {/* Quick navigation */}
-        <div className="flex gap-4 text-sm text-slate-500">
+        {/* <div className="flex gap-4 text-sm text-slate-500">
           <Link to="/login" className="hover:text-blue-600">
             Login
           </Link>
@@ -29,7 +29,7 @@ export default function Footer() {
           <Link to="/register" className="hover:text-blue-600">
             Register
           </Link>
-        </div>
+        </div> */}
       </div>
     </footer>
   );

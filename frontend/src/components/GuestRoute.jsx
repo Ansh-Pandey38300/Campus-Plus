@@ -16,9 +16,12 @@ export default function GuestRoute() {
   }
 
   // Authenticated users should not see guest-only pages.
+  // if (user) {
+  //   return <Navigate to="/" replace />;
+  // }
   if (user) {
-    return <Navigate to="/" replace />;
-  }
+  return <Navigate to="/dashboard" replace />;
+}
 
   // Allow logged-out visitors to continue.
   return <Outlet />;

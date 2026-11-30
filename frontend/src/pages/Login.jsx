@@ -115,8 +115,13 @@ export default function Login() {
         token
       );
 
-      // Return to the home page after successful login.
-      navigate('/', {
+      // // Return to the home page after successful login.
+      // navigate('/', {
+      //   replace: true,
+      // });
+      //return to the dashboard
+      // Redirect to dashboard after successful login.
+      navigate('/dashboard', {
         replace: true,
       });
     } catch (error) {
@@ -180,7 +185,7 @@ export default function Login() {
               </label>
 
               {/* Forgot Password Link */}
-              
+
             </div>
 
             <div className="relative">
@@ -204,12 +209,12 @@ export default function Login() {
                 }
                 required
                 className={`w-full rounded-xl border bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 ${errors.email
-                    ? 'border-red-400'
-                    : 'border-slate-200'
+                  ? 'border-red-400'
+                  : 'border-slate-200'
                   }`}
               />
             </div>
-           
+
 
             {errors.email && (
               <p
@@ -253,8 +258,8 @@ export default function Login() {
                 }
                 required
                 className={`w-full rounded-xl border bg-white py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 ${errors.password
-                    ? 'border-red-400'
-                    : 'border-slate-200'
+                  ? 'border-red-400'
+                  : 'border-slate-200'
                   }`}
               />
 
@@ -286,14 +291,14 @@ export default function Login() {
               </p>
             )}
             <Link
-                to="/forgot-password"
-                className="text-sm font-semibold text-blue-600 hover:text-blue-700"
-              >
-                Forgot password?
-              </Link>
+              to="/forgot-password"
+              className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+            >
+              Forgot password?
+            </Link>
 
           </div>
-           
+
           {/* API error */}
           {serverError && (
             <div
