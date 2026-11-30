@@ -35,13 +35,18 @@ CREATE TABLE IF NOT EXISTS transactions (
     payment_method VARCHAR(50) NOT NULL,
     status ENUM('pending', 'paid', 'failed') NOT NULL DEFAULT 'pending',
     reference_code VARCHAR(100) NULL,
+    razorpay_order_id VARCHAR(100) NULL,
+    razorpay_payment_id VARCHAR(100) NULL,
+    razorpay_signature VARCHAR(255) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_transactions_deal
         FOREIGN KEY (deal_id) REFERENCES deals(id),
     CONSTRAINT chk_transactions_amount
-        CHECK (amount > 0)
+        CHECK (amount > 0),
+    UNIQUE KEY uq_transactions_razorpay_order_id (razorpay_order_id),
+    UNIQUE KEY uq_transactions_razorpay_payment_id (razorpay_payment_id)
 ) ENGINE=InnoDB;
 -- Handover records: tracks item handover and buyer confirmation.
 CREATE TABLE IF NOT EXISTS handover_records (
