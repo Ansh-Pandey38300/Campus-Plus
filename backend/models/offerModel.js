@@ -1,5 +1,5 @@
-
 const db = require('../db');
+const transactionManager = require('../services/transactionManager');
 
 // Get a request and lock it so concurrent offers for the same
 // request are processed one at a time inside a transaction.
@@ -176,8 +176,12 @@ async function getOffersForRequest(requestId) {
        o.offer_note,
        o.created_at,
        o.updated_at,
-       COALESCE(seller_ratings.average_rating, 0) AS seller_average_rating,
-       COALESCE(seller_ratings.total_ratings, 0) AS seller_total_ratings
+       COALESCE(
+         seller_ratings.average_rating, 0
+       ) AS seller_average_rating,
+       COALESCE(
+         seller_ratings.total_ratings, 0
+       ) AS seller_total_ratings
      FROM offers o
      INNER JOIN users u ON u.id = o.seller_id
 
@@ -193,7 +197,10 @@ async function getOffersForRequest(requestId) {
 
      WHERE o.request_id = ?
 
-     ORDER BY o.offered_price ASC, o.created_at ASC, o.id ASC`,
+     ORDER BY
+       o.offered_price ASC,
+       o.created_at ASC,
+       o.id ASC`,
     [requestId]
   );
 
@@ -258,32 +265,45 @@ async function getOfferAccessDetails(offerId) {
   return rows[0] || null;
 }
 
-// Run offer changes and history insertion atomically.
-async function withTransaction(work) {
-  const connection = await db.getConnection();
+// =====================================================
+// CENTRALIZED TRANSACTION MANAGEMENT
+// =====================================================
+//
+// All transactions executed through this function are
+// monitored by the centralized transaction manager.
+//
+// Supported monitoring:
+// 1. BEGIN TRANSACTION
+// 2. READ operations
+// 3. INSERT operations
+// 4. UPDATE operations
+// 5. DELETE operations
+// 6. Explicit lock requests
+// 7. Observed lock acquisitions
+// 8. COMMIT
+// 9. ROLLBACK
+// 10. Transaction execution duration
+// 11. Transaction isolation level
+// 12. Database connection ID
+//
+// Transaction traces are stored separately from the
+// business transaction so that rollback does not
+// remove diagnostic information.
+//
+// =====================================================
 
-  try {
-    await connection.beginTransaction();
-
-    const result = await work(connection);
-
-    await connection.commit();
-
-    return result;
-  } catch (error) {
-    try {
-      await connection.rollback();
-    } catch (rollbackError) {
-      console.error('Offer transaction rollback failed:', rollbackError);
-    }
-
-    throw error;
-  } finally {
-    connection.release();
-  }
+async function withTransaction(work, options = {}) {
+  return transactionManager.runTransaction(
+    work,
+    options
+  );
 }
 
+// =====================================================
+// OFFER SELECTION AND DEAL CONFIRMATION
+// =====================================================
 
+// Retrieve the request associated with an offer.
 async function getOfferRequestId(connection, offerId) {
   const [rows] = await connection.execute(
     `SELECT request_id
@@ -296,7 +316,11 @@ async function getOfferRequestId(connection, offerId) {
   return rows[0] || null;
 }
 
-async function getRequestForSelection(connection, requestId) {
+// Lock the request before accepting an offer.
+async function getRequestForSelection(
+  connection,
+  requestId
+) {
   const [rows] = await connection.execute(
     `SELECT
        id,
@@ -314,9 +338,17 @@ async function getRequestForSelection(connection, requestId) {
   return rows[0] || null;
 }
 
-async function getOfferForSelection(connection, offerId) {
+// Lock the selected offer before creating the deal.
+async function getOfferForSelection(
+  connection,
+  offerId
+) {
   const [rows] = await connection.execute(
-    `SELECT id, request_id, seller_id, offered_price
+    `SELECT
+       id,
+       request_id,
+       seller_id,
+       offered_price
      FROM offers
      WHERE id = ?
      LIMIT 1
@@ -327,13 +359,17 @@ async function getOfferForSelection(connection, offerId) {
   return rows[0] || null;
 }
 
-async function createDeal(connection, {
-  requestId,
-  offerId,
-  buyerId,
-  sellerId,
-  agreedAmount
-}) {
+// Create a confirmed deal.
+async function createDeal(
+  connection,
+  {
+    requestId,
+    offerId,
+    buyerId,
+    sellerId,
+    agreedAmount
+  }
+) {
   const [result] = await connection.execute(
     `INSERT INTO deals (
        request_id,
@@ -355,11 +391,16 @@ async function createDeal(connection, {
 
   return result.insertId;
 }
-async function createPendingTransaction(connection, {
-  dealId,
-  amount,
-  paymentMethod = 'upi'
-}) {
+
+// Initialize the pending payment transaction.
+async function createPendingTransaction(
+  connection,
+  {
+    dealId,
+    amount,
+    paymentMethod = 'upi'
+  }
+) {
   const [result] = await connection.execute(
     `INSERT INTO transactions (
        deal_id,
@@ -368,12 +409,21 @@ async function createPendingTransaction(connection, {
        status
      )
      VALUES (?, ?, ?, 'pending')`,
-    [dealId, amount, paymentMethod]
+    [
+      dealId,
+      amount,
+      paymentMethod
+    ]
   );
 
   return result.insertId;
 }
-async function createHandoverRecord(connection, dealId) {
+
+// Initialize the handover process.
+async function createHandoverRecord(
+  connection,
+  dealId
+) {
   const [result] = await connection.execute(
     `INSERT INTO handover_records (
        deal_id,
@@ -386,6 +436,7 @@ async function createHandoverRecord(connection, dealId) {
   return result.insertId;
 }
 
+// Close the request after successful deal creation.
 async function closeRequest(connection, requestId) {
   const [result] = await connection.execute(
     `UPDATE requests
@@ -396,10 +447,15 @@ async function closeRequest(connection, requestId) {
   );
 
   if (result.affectedRows !== 1) {
-    throw new Error('Request could not be closed.');
+    throw new Error(
+      'Request could not be closed.'
+    );
   }
 }
 
+// =====================================================
+// MODULE EXPORTS
+// =====================================================
 
 module.exports = {
   getRequestForUpdate,

@@ -1,4 +1,3 @@
-
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
 ).replace(/\/+$/, '');
@@ -16,6 +15,7 @@ async function request(endpoint, options = {}) {
   });
 
   const contentType = response.headers.get('content-type') || '';
+
   const data = contentType.includes('application/json')
     ? await response.json()
     : await response.text();
@@ -47,7 +47,10 @@ function authHeaders() {
   };
 }
 
-// Authentication APIs.
+// ==========================================
+// Authentication APIs
+// ==========================================
+
 export function registerUser({ name, email, password }) {
   return request('/api/auth/register', {
     method: 'POST',
@@ -96,7 +99,10 @@ export function checkAdminAccess(token) {
   });
 }
 
-// Request APIs.
+// ==========================================
+// Request APIs
+// ==========================================
+
 export function getRequestCategories() {
   return request('/api/requests/categories');
 }
@@ -121,18 +127,26 @@ export function createRequest(payload) {
   });
 }
 
-// Seller item APIs.
+// ==========================================
+// Seller Item APIs
+// ==========================================
+
 export function getSellerItemCategories() {
   return getRequestCategories();
 }
 
 export function getSellerItems(category) {
-  const query = category ? `?category=${encodeURIComponent(category)}` : '';
+  const query = category
+    ? `?category=${encodeURIComponent(category)}`
+    : '';
+
   return request(`/api/seller-items${query}`);
 }
 
 export function getMySellerItems() {
-  return request('/api/seller-items/my', { headers: authHeaders() });
+  return request('/api/seller-items/my', {
+    headers: authHeaders(),
+  });
 }
 
 export function createSellerItem(payload) {
@@ -143,107 +157,173 @@ export function createSellerItem(payload) {
   });
 }
 
-// Offer APIs.
+// ==========================================
+// Offer APIs
+// ==========================================
+
 export function getOffersForRequest(requestId) {
-  return request(`/api/offers/requests/${encodeURIComponent(requestId)}`, {
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/offers/requests/${encodeURIComponent(requestId)}`,
+    {
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function getMyOfferForRequest(requestId) {
-  return request(`/api/offers/requests/${encodeURIComponent(requestId)}/mine`, {
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/offers/requests/${encodeURIComponent(requestId)}/mine`,
+    {
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function submitOffer(requestId, payload) {
-  return request(`/api/offers/requests/${encodeURIComponent(requestId)}`, {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify(payload),
-  });
+  return request(
+    `/api/offers/requests/${encodeURIComponent(requestId)}`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    }
+  );
 }
 
 export function getOfferHistory(offerId) {
-  return request(`/api/offers/${encodeURIComponent(offerId)}/history`, {
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/offers/${encodeURIComponent(offerId)}/history`,
+    {
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function selectOffer(offerId) {
-  return request(`/api/offers/${encodeURIComponent(offerId)}/select`, {
-    method: 'POST',
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/offers/${encodeURIComponent(offerId)}/select`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+    }
+  );
 }
 
-// Deal, payment and handover APIs.
+// ==========================================
+// Deal APIs
+// ==========================================
+
 export function getDealDetails(dealId) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}`, {
-    headers: authHeaders(),
-  });
-}
-
-export function createRazorpayOrder(dealId) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}/create-order`, {
-    method: 'POST',
-    headers: authHeaders(),
-  });
-}
-
-export function verifyRazorpayPayment(dealId, paymentResponse) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}/verify-payment`, {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify(paymentResponse),
-  });
-}
-
-export function markDealHandedOver(dealId) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}/handover`, {
-    method: 'POST',
-    headers: authHeaders(),
-  });
-}
-
-export function confirmDealHandover(dealId) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}/confirm-handover`, {
-    method: 'POST',
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}`,
+    {
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function getMyDeals() {
-  return request('/api/deals/my', { headers: authHeaders() });
+  return request('/api/deals/my', {
+    headers: authHeaders(),
+  });
 }
 
-// Legacy offline payment flow retained for existing records/workflows.
+// ==========================================
+// Razorpay Payment APIs
+// ==========================================
+
+export function createRazorpayOrder(dealId) {
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}/create-order`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+    }
+  );
+}
+
+export function verifyRazorpayPayment(dealId, paymentResponse) {
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}/verify-payment`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(paymentResponse),
+    }
+  );
+}
+
+// ==========================================
+// Handover APIs
+// ==========================================
+
+export function markDealHandedOver(dealId) {
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}/handover`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+    }
+  );
+}
+
+export function confirmDealHandover(dealId) {
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}/confirm-handover`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+    }
+  );
+}
+
+// ==========================================
+// Legacy Offline Payment APIs
+// ==========================================
+
 export function markPaymentCompleted(dealId, paymentMethod) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}/payment-completed`, {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify({ payment_method: paymentMethod }),
-  });
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}/payment-completed`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        payment_method: paymentMethod,
+      }),
+    }
+  );
 }
 
 export function confirmPaymentReceived(dealId) {
-  return request(`/api/deals/${encodeURIComponent(dealId)}/confirm-payment`, {
-    method: 'POST',
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/deals/${encodeURIComponent(dealId)}/confirm-payment`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+    }
+  );
 }
 
-// Rating APIs.
+// ==========================================
+// Rating APIs
+// ==========================================
+
 export function getDealRating(dealId) {
-  return request(`/api/ratings/deals/${encodeURIComponent(dealId)}`, {
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/ratings/deals/${encodeURIComponent(dealId)}`,
+    {
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function getSellerRatings(sellerId) {
-  return request(`/api/ratings/sellers/${encodeURIComponent(sellerId)}`, {
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/ratings/sellers/${encodeURIComponent(sellerId)}`,
+    {
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function submitDealRating(payload) {
@@ -254,7 +334,10 @@ export function submitDealRating(payload) {
   });
 }
 
-// Complaint APIs.
+// ==========================================
+// Complaint APIs
+// ==========================================
+
 export function submitComplaint(payload) {
   return request('/api/complaints', {
     method: 'POST',
@@ -263,44 +346,70 @@ export function submitComplaint(payload) {
   });
 }
 
-// Admin APIs.
+// ==========================================
+// Admin APIs
+// ==========================================
+
 export function getAdminComplaints() {
-  return request('/api/admin/complaints', { headers: authHeaders() });
+  return request('/api/admin/complaints', {
+    headers: authHeaders(),
+  });
 }
 
 export function moderateComplaint(complaintId, payload) {
-  return request(`/api/admin/complaints/${complaintId}/moderate`, {
-    method: 'POST',
-    headers: authHeaders(),
-    body: JSON.stringify(payload),
-  });
+  return request(
+    `/api/admin/complaints/${complaintId}/moderate`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    }
+  );
 }
 
 export function getAdminUsers(search = '') {
-  const query = search ? `?search=${encodeURIComponent(search)}` : '';
-  return request(`/api/admin/users${query}`, { headers: authHeaders() });
+  const query = search
+    ? `?search=${encodeURIComponent(search)}`
+    : '';
+
+  return request(`/api/admin/users${query}`, {
+    headers: authHeaders(),
+  });
 }
 
 export function unblockAdminUser(userId) {
-  return request(`/api/admin/users/${encodeURIComponent(userId)}/unblock`, {
-    method: 'PATCH',
-    headers: authHeaders(),
-  });
+  return request(
+    `/api/admin/users/${encodeURIComponent(userId)}/unblock`,
+    {
+      method: 'PATCH',
+      headers: authHeaders(),
+    }
+  );
 }
 
 export function getAdminReports() {
-  return request('/api/admin/reports', { headers: authHeaders() });
-}
-
-// Notification APIs.
-export function getNotifications(limit = 20, offset = 0) {
-  return request(`/api/notifications?limit=${limit}&offset=${offset}`, {
+  return request('/api/admin/reports', {
     headers: authHeaders(),
   });
 }
 
+// ==========================================
+// Notification APIs
+// ==========================================
+
+export function getNotifications(limit = 20, offset = 0) {
+  return request(
+    `/api/notifications?limit=${limit}&offset=${offset}`,
+    {
+      headers: authHeaders(),
+    }
+  );
+}
+
 export function getUnreadNotificationCount() {
-  return request('/api/notifications/unread-count', { headers: authHeaders() });
+  return request('/api/notifications/unread-count', {
+    headers: authHeaders(),
+  });
 }
 
 export function markNotificationAsRead(id) {
@@ -317,6 +426,109 @@ export function markAllNotificationsAsRead() {
   });
 }
 
+// ==========================================
+// Profile APIs
+// ==========================================
+
 export function getMyProfile() {
-  return request('/api/profile/me', { headers: authHeaders() });
+  return request('/api/profile/me', {
+    headers: authHeaders(),
+  });
+}
+
+// ==========================================
+// DBMS Transaction Monitor APIs
+// ==========================================
+
+export function getDbmsTransactions(limit = 50) {
+  return request(
+    `/api/dbms/transactions?limit=${encodeURIComponent(limit)}`,
+    {
+      headers: authHeaders(),
+    }
+  );
+}
+
+export function getDbmsTransactionDetails(transactionId) {
+  return request(
+    `/api/dbms/transactions/${encodeURIComponent(transactionId)}`,
+    {
+      headers: authHeaders(),
+    }
+  );
+}
+
+export function getDbmsStatistics() {
+  return request('/api/dbms/statistics', {
+    headers: authHeaders(),
+  });
+}
+
+export function getDbmsDatabaseInformation() {
+  return request('/api/dbms/database', {
+    headers: authHeaders(),
+  });
+}
+
+// ==========================================
+// Conflict Serializability API
+// ==========================================
+
+export function analyzeDbmsConflict(schedule) {
+  return request('/api/dbms/analyze/conflict', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ schedule }),
+  });
+}
+
+// ==========================================
+// View Serializability API
+// ==========================================
+
+export function analyzeDbmsView(schedule) {
+  return request('/api/dbms/analyze/view', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ schedule }),
+  });
+}
+
+// ==========================================
+// Two-Phase Locking API
+// ==========================================
+
+export function analyzeDbmsLocking(schedule) {
+  return request('/api/dbms/analyze/locking', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ schedule }),
+  });
+}
+
+// ==========================================
+// Schedule Equivalence API
+// ==========================================
+
+export function analyzeDbmsEquivalence(scheduleA, scheduleB) {
+  return request('/api/dbms/analyze/equivalence', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      scheduleA,
+      scheduleB,
+    }),
+  });
+}
+
+// ==========================================
+// Complete Schedule Analysis API
+// ==========================================
+
+export function analyzeDbmsSchedule(schedule) {
+  return request('/api/dbms/analyze/schedule', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ schedule }),
+  });
 }

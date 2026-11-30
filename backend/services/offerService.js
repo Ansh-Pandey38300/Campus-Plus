@@ -1,4 +1,3 @@
-
 const AppError = require('../utils/AppError');
 const offerModel = require('../models/offerModel');
 const notificationService = require('./notificationService');
@@ -57,7 +56,6 @@ function parseDeadline(value) {
     return new Date(NaN);
   }
 
-  // MySQL DATETIME commonly arrives as "YYYY-MM-DD HH:mm:ss".
   return new Date(value.replace(' ', 'T'));
 }
 
@@ -82,7 +80,7 @@ function validateOfferNote(value) {
   return note || null;
 }
 
-// Submit a first offer or revise the seller's existing offer.
+// Submit a first offer or revise an existing offer.
 async function submitOffer(requestIdValue, sellerIdValue, data) {
   const requestId = parsePositiveId(requestIdValue, 'request ID');
   const sellerId = parsePositiveId(sellerIdValue, 'seller ID');
@@ -99,83 +97,129 @@ async function submitOffer(requestIdValue, sellerIdValue, data) {
   const offeredPrice = toDecimal(offeredCents);
   const offerNote = validateOfferNote(data.offer_note);
 
-  const result = await offerModel.withTransaction(async (connection) => {
-    // Lock the request first. This serializes bidding operations
-    // on the same request and reduces race conditions.
-    const request = await offerModel.getRequestForUpdate(
-      connection,
-      requestId
-    );
+  const result = await offerModel.withTransaction(
+    async (connection) => {
 
-    if (!request) {
-      throw new AppError('Request not found.', 404);
-    }
-
-    if (Number(request.buyer_id) === sellerId) {
-      throw new AppError(
-        'You cannot submit an offer on your own request.',
-        403
-      );
-    }
-
-    if (request.status !== 'open') {
-      throw new AppError(
-        'Offers are accepted only for open requests.',
-        409
-      );
-    }
-
-    const deadline = parseDeadline(request.deadline);
-
-    if (
-      Number.isNaN(deadline.getTime()) ||
-      deadline.getTime() <= Date.now()
-    ) {
-      throw new AppError(
-        'The bidding deadline has passed.',
-        409
-      );
-    }
-
-    const budgetCents = parseMoney(
-      String(request.max_budget),
-      'Request budget'
-    );
-
-    if (offeredCents > budgetCents) {
-      throw new AppError(
-        'Offered price cannot exceed the request maximum budget.',
-        400
-      );
-    }
-
-    const existingOffer =
-      await offerModel.getSellerOfferForUpdate(
+      // Lock the request before processing offers.
+      const request = await offerModel.getRequestForUpdate(
         connection,
-        requestId,
-        sellerId
+        requestId
       );
 
-    const lowestCompetingPrice =
-      await offerModel.getLowestCompetingOffer(
-        connection,
-        requestId,
-        sellerId
-      );
+      if (!request) {
+        throw new AppError('Request not found.', 404);
+      }
 
-    if (existingOffer) {
-      const previousCents = parseMoney(
-        String(existingOffer.offered_price),
-        'Previous offer price'
-      );
-
-      if (offeredCents >= previousCents) {
+      if (Number(request.buyer_id) === sellerId) {
         throw new AppError(
-          'A revised offer must be lower than your previous offer.',
+          'You cannot submit an offer on your own request.',
+          403
+        );
+      }
+
+      if (request.status !== 'open') {
+        throw new AppError(
+          'Offers are accepted only for open requests.',
           409
         );
       }
 
+      const deadline = parseDeadline(request.deadline);
+
+      if (
+        Number.isNaN(deadline.getTime()) ||
+        deadline.getTime() <= Date.now()
+      ) {
+        throw new AppError(
+          'The bidding deadline has passed.',
+          409
+        );
+      }
+
+      const budgetCents = parseMoney(
+        String(request.max_budget),
+        'Request budget'
+      );
+
+      if (offeredCents > budgetCents) {
+        throw new AppError(
+          'Offered price cannot exceed the request maximum budget.',
+          400
+        );
+      }
+
+      const existingOffer =
+        await offerModel.getSellerOfferForUpdate(
+          connection,
+          requestId,
+          sellerId
+        );
+
+      const lowestCompetingPrice =
+        await offerModel.getLowestCompetingOffer(
+          connection,
+          requestId,
+          sellerId
+        );
+
+      // Revise an existing offer.
+      if (existingOffer) {
+        const previousCents = parseMoney(
+          String(existingOffer.offered_price),
+          'Previous offer price'
+        );
+
+        if (offeredCents >= previousCents) {
+          throw new AppError(
+            'A revised offer must be lower than your previous offer.',
+            409
+          );
+        }
+
+        if (
+          lowestCompetingPrice !== null &&
+          offeredCents >= parseMoney(
+            String(lowestCompetingPrice),
+            'Competing offer price'
+          )
+        ) {
+          throw new AppError(
+            'Your revised offer must be lower than the lowest competing offer.',
+            409
+          );
+        }
+
+        await offerModel.updateOffer(connection, {
+          offerId: existingOffer.id,
+          offeredPrice,
+          offerNote
+        });
+
+        await offerModel.insertOfferHistory(connection, {
+          offerId: existingOffer.id,
+          previousPrice: toDecimal(previousCents),
+          newPrice: offeredPrice,
+          changedByUserId: sellerId
+        });
+
+        await notificationService.createNotification(
+          {
+            userId: request.buyer_id,
+            type: 'offer',
+            message: 'A seller has revised their offer on your request.',
+            referenceType: 'request',
+            referenceId: requestId
+          },
+          connection
+        );
+
+        return {
+          offerId: existingOffer.id,
+          action: 'revised'
+        };
+      }
+
+      // Validate a new offer.
       if (
         lowestCompetingPrice !== null &&
         offeredCents >= parseMoney(
@@ -184,30 +228,33 @@ async function submitOffer(requestIdValue, sellerIdValue, data) {
         )
       ) {
         throw new AppError(
-          'Your revised offer must be lower than the lowest competing offer.',
+          'Your offer must be lower than the lowest competing offer.',
           409
         );
       }
 
-      await offerModel.updateOffer(connection, {
-        offerId: existingOffer.id,
+      // Create the new offer.
+      const offerId = await offerModel.insertOffer(connection, {
+        requestId,
+        sellerId,
         offeredPrice,
         offerNote
       });
 
+      // Store the initial price exactly once.
       await offerModel.insertOfferHistory(connection, {
-        offerId: existingOffer.id,
-        previousPrice: toDecimal(previousCents),
+        offerId,
+        previousPrice: null,
         newPrice: offeredPrice,
         changedByUserId: sellerId
       });
 
-      // Notify buyer about the revised offer.
+      // Notify the buyer.
       await notificationService.createNotification(
         {
           userId: request.buyer_id,
           type: 'offer',
-          message: 'A seller has revised their offer on your request.',
+          message: 'A seller has submitted a new offer on your request.',
           referenceType: 'request',
           referenceId: requestId
         },
@@ -215,63 +262,17 @@ async function submitOffer(requestIdValue, sellerIdValue, data) {
       );
 
       return {
-        offerId: existingOffer.id,
-        action: 'revised'
+        offerId,
+        action: 'created'
       };
+    },
+
+    // Transaction monitoring metadata.
+    {
+      name: 'SUBMIT_OFFER',
+      userId: sellerId
     }
-
-    if (
-      lowestCompetingPrice !== null &&
-      offeredCents >= parseMoney(
-        String(lowestCompetingPrice),
-        'Competing offer price'
-      )
-    ) {
-      throw new AppError(
-        'Your offer must be lower than the lowest competing offer.',
-        409
-      );
-    }
-
-    const offerId = await offerModel.insertOffer(connection, {
-      requestId,
-      sellerId,
-      offeredPrice,
-      offerNote
-    });
-
-    await offerModel.insertOfferHistory(connection, {
-      offerId,
-      previousPrice: null,
-      newPrice: offeredPrice,
-      changedByUserId: sellerId
-    });
-
-    // Notify the buyer about the newly submitted offer.
-    await notificationService.createNotification(
-      {
-        userId: request.buyer_id,
-        type: 'offer',
-        message: 'A seller has submitted a new offer on your request.',
-        referenceType: 'request',
-        referenceId: requestId
-      },
-      connection
-    );
-
-    // The first history entry has no previous price.
-    await offerModel.insertOfferHistory(connection, {
-      offerId,
-      previousPrice: null,
-      newPrice: offeredPrice,
-      changedByUserId: sellerId
-    });
-    
-    return {
-      offerId,
-      action: 'created'
-    };
-  });
+  );
 
   const offer = await offerModel.getOfferById(result.offerId);
 
@@ -298,7 +299,10 @@ async function getMyOffer(requestIdValue, sellerIdValue) {
   const offer = await offerModel.getSellerOffer(requestId, sellerId);
 
   if (!offer) {
-    throw new AppError('You have not submitted an offer for this request.', 404);
+    throw new AppError(
+      'You have not submitted an offer for this request.',
+      404
+    );
   }
 
   return offer;
