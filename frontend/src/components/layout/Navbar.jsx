@@ -72,9 +72,9 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <NavLink to="/" className={navLinkClass}>
+                {/* <NavLink to="/" className={navLinkClass}>
                   Home
-                </NavLink>
+                </NavLink> */}
 
                 {user && (
                   <>
