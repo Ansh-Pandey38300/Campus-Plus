@@ -13,11 +13,16 @@ const {
 const { getMyDeals } = require('../controllers/myDealsController');
 
 const {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
   markPaymentCompleted,
   confirmPaymentReceived
 } = require('../controllers/paymentController');
 
 router.get('/deals/my', authenticateToken, getMyDeals);
+
+router.post('/deals/:id/create-order', authenticateToken, createRazorpayOrder);
+router.post('/deals/:id/verify-payment', authenticateToken, verifyRazorpayPayment);
 
 router.post(
   '/deals/:id/payment-completed',
