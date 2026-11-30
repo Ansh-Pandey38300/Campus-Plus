@@ -7,6 +7,9 @@ import GuestRoute from './components/GuestRoute';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import VerifyOTP from './pages/VerifyOTP';
+import ResetPassword from './pages/ResetPassword';
 import Register from './pages/Register';
 import NotFound from './pages/NotFound';
 import Dashboard from './pages/Dashboard';
@@ -45,6 +48,7 @@ function ForgotPasswordPlaceholder() {
   );
 }
 
+
 export default function App() {
   return (
 
@@ -73,7 +77,17 @@ export default function App() {
 
           <Route
             path="/forgot-password"
-            element={<ForgotPasswordPlaceholder />}
+            element={<ForgotPassword />}
+          />
+
+          <Route
+            path="/verify-otp"
+            element={<VerifyOTP />}
+          />
+
+          <Route
+            path="/reset-password"
+            element={<ResetPassword />}
           />
 
         </Route>

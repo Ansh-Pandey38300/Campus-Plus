@@ -158,6 +158,78 @@ export default function Navbar() {
                   >
                     My Seller Items
                   </NavLink>
+        {/* Main navigation links */}
+        <div className="hidden items-center gap-8 md:flex">
+          {/* <NavLink to="/" className={navLinkClass}>
+            Home
+          </NavLink> */}
+
+          {/* <Link
+            to="/#features"
+            className="text-sm font-medium text-slate-600 transition hover:text-blue-600"
+          >
+            Features
+          </Link> */}
+
+          <div className="hidden items-center gap-8 md:flex">
+
+            {user?.role === 'admin' ? (
+              <>
+                <NavLink to="/admin" end className={navLinkClass}>
+                  Admin Dashboard
+                </NavLink>
+
+                <NavLink to="/admin/users" className={navLinkClass}>
+                  Manage Users
+                </NavLink>
+
+                <NavLink to="/admin/complaints" className={navLinkClass}>
+                  Complaints
+                </NavLink>
+
+                <NavLink to="/admin/reports" className={navLinkClass}>
+                  Reports
+                </NavLink>
+              </>
+            ) : (
+              <>
+                {/* <NavLink to="/" className={navLinkClass}>
+                  Home
+                </NavLink> */}
+
+                {user && (
+                  <>
+                    <NavLink to="/dashboard" className={navLinkClass}>
+                      Dashboard
+                    </NavLink>
+                     
+                     <NavLink to="/profile" className={navLinkClass}>
+                      My Profile
+                     </NavLink>
+                     
+                    <NavLink to="/requests" className={navLinkClass}>
+                      Requests
+                    </NavLink>
+
+                    <NavLink to="/seller-items" className={navLinkClass}>
+                      My Seller Items
+                    </NavLink>
+                  </>
+                )}
+              </>
+            )}
+
+          </div>
+          {/* {user?.role === 'admin' && (
+            <NavLink to="/admin" className={navLinkClass}>
+              Admin Panel
+            </NavLink>
+          )}
+          {user && (
+            <NavLink to="/requests" className={navLinkClass}>
+              Requests
+            </NavLink>
+          )}
 
                 </>
 

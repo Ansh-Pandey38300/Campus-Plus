@@ -200,7 +200,7 @@ export default function Dashboard() {
           </div>
         </section>
         {/* Marketplace actions */}
-        <div className="mt-10">
+        {/* <div className="mt-10">
           <div>
             <h2 className="text-2xl font-bold text-slate-900">
               Your Marketplace
@@ -246,10 +246,10 @@ export default function Dashboard() {
               );
             })}
           </div>
-        </div>
+        </div> */}
 
         {/* Sell an item */}
-        <div className="mt-8 rounded-2xl bg-blue-600 p-6 text-white sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
+        {/* <div className="mt-8 rounded-2xl bg-blue-600 p-6 text-white sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
           <div className="flex items-start gap-4">
             <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:flex">
               <TrendingUp size={25} />
@@ -275,7 +275,7 @@ export default function Dashboard() {
             Create Listing
             <ArrowRight size={16} />
           </Link>
-        </div>
+        </div> */}
 
       </section>
     </main>
