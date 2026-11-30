@@ -16,7 +16,6 @@ const notFoundMiddleware = require('./middleware/notFoundMiddleware');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
-
 // --------------------------------------------------
 // 1. Validate essential environment configuration
 // --------------------------------------------------
@@ -45,9 +44,6 @@ app.use(cors({
 // --------------------------------------------------
 // 3. Serve the frontend
 // --------------------------------------------------
-
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
-
 app.get('/', (req, res) => {
   res.redirect('/pages/index.html');
 });
