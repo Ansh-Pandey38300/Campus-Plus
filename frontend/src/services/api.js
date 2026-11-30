@@ -1,7 +1,6 @@
-
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-).replace(/\/+$/, '');
+).replace(/\\/+$/, '');
 
 const TOKEN_KEY = 'campus_plus_token';
 
@@ -84,9 +83,7 @@ export function getRequests() {
 }
 
 export function getRequestById(requestId) {
-  return request(
-    `/api/requests/${encodeURIComponent(requestId)}`,
-  );
+  return request(`/api/requests/${encodeURIComponent(requestId)}`);
 }
 
 export function getPickupLocations() {
@@ -107,17 +104,12 @@ export function getSellerItemCategories() {
 }
 
 export function getSellerItems(category) {
-  const query = category
-    ? `?category=${encodeURIComponent(category)}`
-    : '';
-
+  const query = category ? `?category=${encodeURIComponent(category)}` : '';
   return request(`/api/seller-items${query}`);
 }
 
 export function getMySellerItems() {
-  return request('/api/seller-items/my', {
-    headers: authHeaders(),
-  });
+  return request('/api/seller-items/my', { headers: authHeaders() });
 }
 
 export function createSellerItem(payload) {
@@ -130,88 +122,83 @@ export function createSellerItem(payload) {
 
 // Offer APIs.
 export function getOffersForRequest(requestId) {
-  return request(
-    `/api/offers/requests/${encodeURIComponent(requestId)}`,
-    { headers: authHeaders() },
-  );
+  return request(`/api/offers/requests/${encodeURIComponent(requestId)}`, {
+    headers: authHeaders(),
+  });
 }
 
 export function getMyOfferForRequest(requestId) {
-  return request(
-    `/api/offers/requests/${encodeURIComponent(requestId)}/mine`,
-    { headers: authHeaders() },
-  );
+  return request(`/api/offers/requests/${encodeURIComponent(requestId)}/mine`, {
+    headers: authHeaders(),
+  });
 }
 
 export function submitOffer(requestId, payload) {
-  return request(
-    `/api/offers/requests/${encodeURIComponent(requestId)}`,
-    {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(payload),
-    },
-  );
+  return request(`/api/offers/requests/${encodeURIComponent(requestId)}`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
 }
 
 export function getOfferHistory(offerId) {
-  return request(
-    `/api/offers/${encodeURIComponent(offerId)}/history`,
-    { headers: authHeaders() },
-  );
+  return request(`/api/offers/${encodeURIComponent(offerId)}/history`, {
+    headers: authHeaders(),
+  });
 }
 
-// Select an offer as the buyer.
 export function selectOffer(offerId) {
-  return request(
-    `/api/offers/${encodeURIComponent(offerId)}/select`,
-    {
-      method: 'POST',
-      headers: authHeaders(),
-    },
-  );
+  return request(`/api/offers/${encodeURIComponent(offerId)}/select`, {
+    method: 'POST',
+    headers: authHeaders(),
+  });
 }
 
-// Deal and handover APIs.
+// Deal, payment and handover APIs.
 export function getDealDetails(dealId) {
   return request(`/api/deals/${encodeURIComponent(dealId)}`, {
     headers: authHeaders(),
   });
 }
 
-export function markDealHandedOver(dealId) {
-  return request(
-    `/api/deals/${encodeURIComponent(dealId)}/handover`,
-    {
-      method: 'POST',
-      headers: authHeaders(),
-    },
-  );
-}
-
-export function confirmDealHandover(dealId) {
-  return request(
-    `/api/deals/${encodeURIComponent(dealId)}/confirm-handover`,
-    {
-      method: 'POST',
-      headers: authHeaders(),
-    },
-  );
-}
-
-export function getMyDeals() {
-  return request('/api/deals/my', {
+export function createRazorpayOrder(dealId) {
+  return request(`/api/deals/${encodeURIComponent(dealId)}/create-order`, {
+    method: 'POST',
     headers: authHeaders(),
   });
 }
 
+export function verifyRazorpayPayment(dealId, paymentResponse) {
+  return request(`/api/deals/${encodeURIComponent(dealId)}/verify-payment`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(paymentResponse),
+  });
+}
+
+export function markDealHandedOver(dealId) {
+  return request(`/api/deals/${encodeURIComponent(dealId)}/handover`, {
+    method: 'POST',
+    headers: authHeaders(),
+  });
+}
+
+export function confirmDealHandover(dealId) {
+  return request(`/api/deals/${encodeURIComponent(dealId)}/confirm-handover`, {
+    method: 'POST',
+    headers: authHeaders(),
+  });
+}
+
+export function getMyDeals() {
+  return request('/api/deals/my', { headers: authHeaders() });
+}
+
+// Legacy offline payment flow retained for existing records/workflows.
 export function markPaymentCompleted(dealId, paymentMethod) {
   return request(`/api/deals/${encodeURIComponent(dealId)}/payment-completed`, {
     method: 'POST',
-    headers: {
-      ...authHeaders(),
-      'Content-Type': 'application/json',
-    },
+    headers: authHeaders(),
     body: JSON.stringify({ payment_method: paymentMethod }),
   });
 }
@@ -222,23 +209,18 @@ export function confirmPaymentReceived(dealId) {
     headers: authHeaders(),
   });
 }
+
 // Rating APIs.
 export function getDealRating(dealId) {
-  return request(
-    `/api/ratings/deals/${encodeURIComponent(dealId)}`,
-    {
-      headers: authHeaders(),
-    },
-  );
+  return request(`/api/ratings/deals/${encodeURIComponent(dealId)}`, {
+    headers: authHeaders(),
+  });
 }
 
 export function getSellerRatings(sellerId) {
-  return request(
-    `/api/ratings/sellers/${encodeURIComponent(sellerId)}`,
-    {
-      headers: authHeaders(),
-    },
-  );
+  return request(`/api/ratings/sellers/${encodeURIComponent(sellerId)}`, {
+    headers: authHeaders(),
+  });
 }
 
 export function submitDealRating(payload) {
@@ -248,6 +230,7 @@ export function submitDealRating(payload) {
     body: JSON.stringify(payload),
   });
 }
+
 // Complaint APIs.
 export function submitComplaint(payload) {
   return request('/api/complaints', {
@@ -257,69 +240,44 @@ export function submitComplaint(payload) {
   });
 }
 
-// ADMIN APIs
-
+// Admin APIs.
 export function getAdminComplaints() {
-  return request('/api/admin/complaints', {
-    headers: authHeaders()
-  });
+  return request('/api/admin/complaints', { headers: authHeaders() });
 }
 
-export function moderateComplaint(
-  complaintId,
-  payload
-) {
-  return request(
-    `/api/admin/complaints/${complaintId}/moderate`,
-    {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(payload)
-    }
-  );
+export function moderateComplaint(complaintId, payload) {
+  return request(`/api/admin/complaints/${complaintId}/moderate`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
 }
 
 export function getAdminUsers(search = '') {
-  const query = search
-    ? `?search=${encodeURIComponent(search)}`
-    : '';
-
-  return request(`/api/admin/users${query}`, {
-    headers: authHeaders()
-  });
+  const query = search ? `?search=${encodeURIComponent(search)}` : '';
+  return request(`/api/admin/users${query}`, { headers: authHeaders() });
 }
 
 export function unblockAdminUser(userId) {
-  return request(
-    `/api/admin/users/${encodeURIComponent(userId)}/unblock`,
-    {
-      method: 'PATCH',
-      headers: authHeaders()
-    }
-  );
+  return request(`/api/admin/users/${encodeURIComponent(userId)}/unblock`, {
+    method: 'PATCH',
+    headers: authHeaders(),
+  });
 }
 
 export function getAdminReports() {
-  return request('/api/admin/reports', {
-    headers: authHeaders(),
-  });
+  return request('/api/admin/reports', { headers: authHeaders() });
 }
 
-// Notification APIs
-
+// Notification APIs.
 export function getNotifications(limit = 20, offset = 0) {
-  return request(
-    `/api/notifications?limit=${limit}&offset=${offset}`,
-    {
-      headers: authHeaders(),
-    },
-  );
+  return request(`/api/notifications?limit=${limit}&offset=${offset}`, {
+    headers: authHeaders(),
+  });
 }
 
 export function getUnreadNotificationCount() {
-  return request('/api/notifications/unread-count', {
-    headers: authHeaders(),
-  });
+  return request('/api/notifications/unread-count', { headers: authHeaders() });
 }
 
 export function markNotificationAsRead(id) {
@@ -336,17 +294,6 @@ export function markAllNotificationsAsRead() {
   });
 }
 
-
 export function getMyProfile() {
-  const token = localStorage.getItem('campus_plus_token');
-
-  if (!token) {
-    throw new Error('Please sign in to continue.');
-  }
-
-  return request('/api/profile/me', {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  });
+  return request('/api/profile/me', { headers: authHeaders() });
 }
