@@ -1,3 +1,4 @@
+
 const db = require('../db');
 
 async function getDealById(dealId) {
@@ -16,10 +17,10 @@ async function getDealById(dealId) {
 async function getTransactionsByDealId(dealId) {
   const [rows] = await db.execute(
     `SELECT id, deal_id, amount, payment_method, status,
-            reference_code, created_at, updated_at
+            reference_code, razorpay_order_id, created_at, updated_at
      FROM transactions
      WHERE deal_id = ?
-     ORDER BY id ASC`,
+     ORDER BY id DESC`,
     [dealId]
   );
 
